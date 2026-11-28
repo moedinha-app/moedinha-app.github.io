@@ -1,6 +1,6 @@
 // Moedinha: guarda os arquivos do app para abrir rápido e funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a versão abaixo para os celulares baixarem a nova.
-const VERSAO = "moedinha-v2";
+const VERSAO = "moedinha-v3";
 const ARQUIVOS = [
   "./",
   "./index.html",
@@ -38,9 +38,11 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Fontes do Google e arquivos do app: usa a cópia guardada e atualiza em segundo plano.
+  // Fontes do Google, bibliotecas do Firebase e arquivos do app: usa a cópia guardada e atualiza em segundo plano.
+  // (Login e banco de dados do Firebase passam direto, sem cache.)
   const ehFonte = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
-  if (url.origin === self.location.origin || ehFonte) {
+  const ehLib = url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/");
+  if (url.origin === self.location.origin || ehFonte || ehLib) {
     e.respondWith(
       caches.open(VERSAO).then((c) =>
         c.match(req).then((guardado) => {
